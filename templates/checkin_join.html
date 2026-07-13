@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ ci.title }} - Check in{% endblock %}
+{% block body %}
+
+<div id="ciJoinRoot" data-ci-id="{{ ci.id }}">
+  <div id="ciClosedMsg" style="display:none"></div>
+
+  <h2 id="ciJoinTitle">{{ ci.title }}</h2>
+  <div id="msg" style="margin:10px 0"></div>
+
+  <form id="ciJoinForm">
+    <div class="card">
+      <p class="muted" style="margin-top:0">Please fill in your information to check in.</p>
+
+      <label class="field" for="ciName">Your Name</label>
+      <input type="text" id="ciName" placeholder="e.g. Jane Smith" maxlength="60" required>
+
+      <label class="field" style="margin-top:16px" for="ciNNumber">N Number</label>
+      <input type="text" id="ciNNumber" placeholder="e.g. N12345678" maxlength="20" required>
+
+      <div class="actions">
+        <button type="submit" class="btn primary block" id="ciJoinBtn">Check In</button>
+      </div>
+    </div>
+  </form>
+
+  <div id="ciDone"></div>
+</div>
+
+{% endblock %}

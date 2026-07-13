@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}投票 - {{ poll.question }}{% endblock %}
+{% block body %}
+
+{% set my_opt = -1 %}
+{% if voted_nickname and poll.voters.get(voted_nickname) %}
+  {% set my_opt = poll.voters[voted_nickname].option %}
+{% endif %}
+
+<div id="voteRoot"
+     data-poll-id="{{ poll.id }}"
+     data-my-option="{{ my_opt }}"
+     data-my-name="{{ voted_nickname }}">
+
+  <div id="closedMsg" style="display:none"></div>
+
+  <h2 id="voteTitle">{{ poll.question }}</h2>
+  <div id="msg" style="margin:10px 0"></div>
+
+  <form id="voteForm">
+    <div class="card">
+      <label class="field" for="nickname">你的昵称</label>
+      <input type="text" id="nickname" placeholder="给自己起个昵称" maxlength="20"
+        value="{{ voted_nickname }}">
+
+      <label class="field" style="margin-top:16px">选择你的答案</label>
+      <div class="vote-options">
+        {% for opt in poll.options %}
+        <label class="vote-option" data-index="{{ loop.index0 }}">
+          <input type="radio" name="option" value="{{ loop.index0 }}">
+          <span>{{ opt }}</span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn primary block" id="voteBtn">提交投票</button>
+      </div>
+    </div>
+  </form>
+
+  <div id="voteResult"></div>
+</div>
+
+{% endblock %}
