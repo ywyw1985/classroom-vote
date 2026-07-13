@@ -1,5 +1,5 @@
 /* =========================================================================
-   课堂即时投票工具 - 样式
+   Classroom Instant Poll Tool - Styles
    ========================================================================= */
 :root {
   --primary: #4f6df5;
@@ -32,7 +32,7 @@ body {
   padding: 24px 18px 64px;
 }
 
-/* ---- 头部 ---- */
+/* ---- Header ---- */
 header.site {
   display: flex;
   align-items: center;
@@ -63,7 +63,7 @@ header.site a.home {
 }
 header.site a.home:hover { color: var(--primary); }
 
-/* ---- 卡片 ---- */
+/* ---- Cards ---- */
 .card {
   background: var(--card);
   border-radius: var(--radius);
@@ -76,7 +76,7 @@ header.site a.home:hover { color: var(--primary); }
   font-size: 18px;
 }
 
-/* ---- 表单 ---- */
+/* ---- Forms ---- */
 label.field {
   display: block;
   font-weight: 600;
@@ -118,7 +118,7 @@ input[type=text]:focus, textarea:focus {
 }
 .option-row input { flex: 1; }
 
-/* ---- 按钮 ---- */
+/* ---- Buttons ---- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -149,7 +149,7 @@ input[type=text]:focus, textarea:focus {
 .btn.block { width: 100%; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 
-/* ---- 选项投票卡片 ---- */
+/* ---- Vote Option Cards ---- */
 .vote-options { display: flex; flex-direction: column; gap: 10px; }
 .vote-option {
   display: flex;
@@ -170,7 +170,7 @@ input[type=text]:focus, textarea:focus {
   background: #eef2ff;
 }
 
-/* ---- 结果柱状图 ---- */
+/* ---- Result Bar Chart ---- */
 .chart { display: flex; flex-direction: column; gap: 14px; }
 .bar-row { font-size: 14px; }
 .bar-row .bar-label {
@@ -205,7 +205,7 @@ input[type=text]:focus, textarea:focus {
   background: linear-gradient(90deg, var(--success), #34d399);
 }
 
-/* ---- 投票统计数字 ---- */
+/* ---- Stats Numbers ---- */
 .stats {
   display: flex;
   gap: 20px;
@@ -215,7 +215,7 @@ input[type=text]:focus, textarea:focus {
 }
 .stats b { color: var(--text); font-size: 20px; }
 
-/* ---- 分享区 ---- */
+/* ---- Share Section ---- */
 .share-box {
   display: flex;
   gap: 20px;
@@ -246,7 +246,7 @@ input[type=text]:focus, textarea:focus {
   font-family: ui-monospace, monospace;
 }
 
-/* ---- 历史列表 ---- */
+/* ---- History List ---- */
 .history-item {
   display: flex;
   justify-content: space-between;
@@ -266,7 +266,7 @@ input[type=text]:focus, textarea:focus {
 .tag.open { background: #dcfce7; color: #15803d; }
 .tag.closed { background: #fee2e2; color: #b91c1c; }
 
-/* ---- 提示 / 状态 ---- */
+/* ---- Banners / Status ---- */
 .banner {
   padding: 12px 16px;
   border-radius: 10px;
@@ -281,7 +281,7 @@ input[type=text]:focus, textarea:focus {
 .error-page { text-align: center; padding: 60px 20px; }
 .error-page .big { font-size: 60px; margin-bottom: 8px; }
 
-/* ---- 投票页投票成功状态 ---- */
+/* ---- Vote Success State ---- */
 .voted-state {
   text-align: center;
   padding: 30px 10px;
@@ -295,7 +295,7 @@ input[type=text]:focus, textarea:focus {
   font-size: 34px;
 }
 
-/* ---- 响应式 ---- */
+/* ---- Responsive ---- */
 @media (max-width: 560px) {
   header.site h1 { font-size: 18px; }
   .card { padding: 18px; }
@@ -304,7 +304,7 @@ input[type=text]:focus, textarea:focus {
   .share-info { text-align: center; }
 }
 
-/* ---- 签到名单表格 ---- */
+/* ---- Check-in Attendee Table ---- */
 .table-wrap { overflow-x: auto; }
 table.att-table {
   width: 100%;
@@ -331,7 +331,7 @@ table.att-table td.mono,
 table.att-table tr.empty-row td { padding: 24px; }
 table.att-table tbody tr:hover { background: #f7f8fe; }
 
-/* ---- 类型徽章（历史列表）---- */
+/* ---- Type Badges (History List) ---- */
 .type-badge {
   display: inline-block;
   font-size: 11px;

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ poll.question }} - 结果{% endblock %}
+{% block title %}{{ poll.question }} - Results{% endblock %}
 {% block body %}
 
 <div id="hostRoot" data-poll-id="{{ poll.id }}">
@@ -8,41 +8,41 @@
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-          <span class="tag open" id="closedTag">进行中</span>
+          <span class="tag open" id="closedTag">Active</span>
           <span class="muted" style="font-size:13px;display:flex;align-items:center;gap:5px">
             <span id="liveDot" style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;animation:pulse 1.5s infinite"></span>
-            实时
+            Live
           </span>
         </div>
         <h2 id="question">{{ poll.question }}</h2>
       </div>
       <div class="actions">
-        <button class="btn ghost sm" id="toggleBtn">关闭投票</button>
-        <button class="btn subtle sm" id="deleteBtn">删除</button>
+        <button class="btn ghost sm" id="toggleBtn">Close Poll</button>
+        <button class="btn subtle sm" id="deleteBtn">Delete</button>
       </div>
     </div>
 
     <div class="stats" style="margin-top:18px">
-      <div>共收到 <b id="totalVotes">{{ poll.total_votes }}</b> 票</div>
+      <div>Total: <b id="totalVotes">{{ poll.total_votes }}</b> votes</div>
     </div>
 
     <div class="chart" id="chart">
-      {# 初始由 JS 填充，这里留个降级 #}
+      {# Initial render by JS #}
     </div>
   </div>
 
   <div class="card">
-    <h2>🔗 分享给学生</h2>
+    <h2>🔗 Share with Students</h2>
     <div class="share-box">
-      <img class="qr" src="/api/polls/{{ poll.id }}/qrcode.png" alt="投票二维码">
+      <img class="qr" src="/api/polls/{{ poll.id }}/qrcode.png" alt="Poll QR code">
       <div class="share-info">
-        <div class="muted">投票码（学生可在首页输入）</div>
+        <div class="muted">Poll code (students can enter on home page)</div>
         <div class="code">{{ poll.id }}</div>
-        <div class="muted" style="margin-top:8px">或直接访问链接：</div>
+        <div class="muted" style="margin-top:8px">Or visit this link directly:</div>
         <div class="url" id="voteUrl">/vote/{{ poll.id }}</div>
         <div class="actions">
-          <a class="btn primary sm" href="/vote/{{ poll.id }}" target="_blank">打开投票页</a>
-          <button class="btn ghost sm" id="copyUrl">复制链接</button>
+          <a class="btn primary sm" href="/vote/{{ poll.id }}" target="_blank">Open Poll Page</a>
+          <button class="btn ghost sm" id="copyUrl">Copy Link</button>
         </div>
       </div>
     </div>

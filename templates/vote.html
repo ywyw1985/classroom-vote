@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}投票 - {{ poll.question }}{% endblock %}
+{% block title %}Poll - {{ poll.question }}{% endblock %}
 {% block body %}
 
 {% set my_opt = -1 %}
@@ -19,11 +19,11 @@
 
   <form id="voteForm">
     <div class="card">
-      <label class="field" for="nickname">你的昵称</label>
-      <input type="text" id="nickname" placeholder="给自己起个昵称" maxlength="20"
+      <label class="field" for="nickname">Your Nickname</label>
+      <input type="text" id="nickname" placeholder="Pick a nickname" maxlength="20"
         value="{{ voted_nickname }}">
 
-      <label class="field" style="margin-top:16px">选择你的答案</label>
+      <label class="field" style="margin-top:16px">Select Your Answer</label>
       <div class="vote-options">
         {% for opt in poll.options %}
         <label class="vote-option" data-index="{{ loop.index0 }}">
@@ -34,7 +34,7 @@
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn primary block" id="voteBtn">提交投票</button>
+        <button type="submit" class="btn primary block" id="voteBtn">Submit Vote</button>
       </div>
     </div>
   </form>
