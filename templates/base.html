@@ -1,19 +1,17 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}课堂投票{% endblock %}</title>
+  <title>{% block title %}Classroom Poll{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗳</text></svg>">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <div class="wrap">
     <header class="site">
-      <h1>
-        <span class="logo">投</span>
-        <span>课堂即时投票</span>
-      </h1>
-      <a class="home" href="/">首页</a>
+      <h1><span class="logo">V</span> <span>Classroom Poll</span></h1>
+      <a class="home" href="/">Home</a>
     </header>
     {% block body %}{% endblock %}
   </div>

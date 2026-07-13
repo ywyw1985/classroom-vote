@@ -1,77 +1,76 @@
 {% extends "base.html" %}
-{% block title %}课堂即时投票 - 创建{% endblock %}
+{% block title %}Classroom Poll - Create{% endblock %}
 {% block body %}
 
 <div class="card">
-  <h2>📋 创建一个新的课堂投票</h2>
+  <h2>📋 Create a New Poll</h2>
   <div id="msg"></div>
   <form id="createForm">
-    <label class="field" for="question">投票题目</label>
+    <label class="field" for="question">Question</label>
     <textarea id="question" name="question" rows="2" maxlength="200"
-      placeholder="例如：今天这节课你更想先讲哪个知识点？"></textarea>
+      placeholder="e.g. Which topic would you like to cover first today?"></textarea>
 
-    <label class="field" style="margin-top:16px">选项（至少 2 个，最多 8 个）</label>
+    <label class="field" style="margin-top:16px">Options (2–8)</label>
     <div id="optionsWrap">
       <div class="option-row">
         <span class="num"></span>
-        <input type="text" name="option" placeholder="选项 1" maxlength="60">
+        <input type="text" name="option" placeholder="Option A" maxlength="60">
       </div>
       <div class="option-row">
         <span class="num"></span>
-        <input type="text" name="option" placeholder="选项 2" maxlength="60">
+        <input type="text" name="option" placeholder="Option B" maxlength="60">
       </div>
     </div>
-    <button type="button" class="btn ghost sm" id="addOption">+ 添加选项</button>
+    <button type="button" class="btn ghost sm" id="addOption">+ Add Option</button>
 
     <div class="actions">
-      <button type="submit" class="btn primary" id="submitBtn">创建投票</button>
+      <button type="submit" class="btn primary" id="submitBtn">Create Poll</button>
     </div>
   </form>
 </div>
 
 <div class="card">
-  <h2>📝 创建一次课堂签到</h2>
-  <p class="muted" style="margin-top:0">学生填写 Name + N Number 完成签到，可导出名单 CSV。</p>
+  <h2>📝 Create a Check-in Session</h2>
+  <p class="muted" style="margin-top:0">Students enter Name + N Number to check in. CSV export available.</p>
   <form id="checkinForm">
-    <label class="field" for="ciTitle">签到标题（可选）</label>
-    <input type="text" id="ciTitle" placeholder="例如：第3周 周一课堂签到" maxlength="100">
+    <label class="field" for="ciTitle">Title (optional)</label>
+    <input type="text" id="ciTitle" placeholder="e.g. Week 3 Monday Check-in" maxlength="100">
     <div class="actions">
-      <button type="submit" class="btn primary" id="ciCreateBtn">创建签到</button>
+      <button type="submit" class="btn primary" id="ciCreateBtn">Create Check-in</button>
     </div>
   </form>
 </div>
 
 {% if history %}
 <div class="card">
-  <h2>🗂 历史</h2>
+  <h2>🗂 History</h2>
   {% for p in history %}
   <div class="history-item">
     <div>
       <div class="q">
-        {% if p.type == "checkin" %}<span class="type-badge ci">签到</span>
-        {% else %}<span class="type-badge poll">投票</span>{% endif %}
+        {% if p.type == "checkin" %}<span class="type-badge ci">Check-in</span>
+        {% else %}<span class="type-badge poll">Poll</span>{% endif %}
         {{ p.question }}
       </div>
       <div class="meta">
-        {% if p.type == "checkin" %}{{ p.total_votes }} 人已签到{% else %}{{ p.total_votes }} 票{% endif %}
-         · {{ p.id }}
+        {% if p.type == "checkin" %}{{ p.total_votes }} checked in{% else %}{{ p.total_votes }} votes{% endif %} · {{ p.id }}
       </div>
     </div>
     <div class="actions">
       <span class="tag {{ 'open' if not p.closed else 'closed' }}">
-        {{ '进行中' if not p.closed else '已关闭' }}
+        {{ 'Active' if not p.closed else 'Closed' }}
       </span>
       {% if p.type == "checkin" %}
-      <a class="btn ghost sm" href="/checkin/host/{{ p.id }}">查看</a>
+      <a class="btn ghost sm" href="/checkin/host/{{ p.id }}">View</a>
       {% else %}
-      <a class="btn ghost sm" href="/host/{{ p.id }}">查看</a>
+      <a class="btn ghost sm" href="/host/{{ p.id }}">View</a>
       {% endif %}
     </div>
   </div>
   {% endfor %}
 </div>
 {% else %}
-<p class="center muted" style="margin-top:30px">还没有记录，创建第一个吧 👆</p>
+<p class="center muted" style="margin-top:30px">No records yet. Create your first one! 👆</p>
 {% endif %}
 
 {% endblock %}

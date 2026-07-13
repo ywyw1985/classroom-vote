@@ -1,10 +1,10 @@
 /* =========================================================================
-   课堂即时投票工具 - 前端逻辑
+   Classroom Instant Poll Tool - Frontend Logic
    ========================================================================= */
 (function () {
   "use strict";
 
-  /* ---------- 工具函数 ---------- */
+  /* ---------- Utility Functions ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
 
@@ -15,7 +15,7 @@
     let data = null;
     try { data = await res.json(); } catch (e) { /* ignore */ }
     if (!res.ok) {
-      throw new Error((data && data.error) || ("请求失败 (" + res.status + ")"));
+      throw new Error((data && data.error) || ("Request failed (" + res.status + ")"));
     }
     return data;
   }
@@ -28,14 +28,14 @@
     }, 3000);
   }
 
-  /* 转义 HTML，避免 XSS */
+  /* Escape HTML to prevent XSS */
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  /* ---------- 渲染柱状图（共享） ---------- */
+  /* ---------- Render Bar Chart (shared) ---------- */
   function renderChart(container, results, total) {
     const max = Math.max.apply(null, results.map(function (r) { return r.count; }).concat([1]));
     const lead = results.reduce(function (acc, r) {
@@ -62,7 +62,7 @@
   }
 
   /* ===================================================================
-     页面 1: 首页 - 创建投票
+     Page 1: Home - Create Poll
      =================================================================== */
   function initCreatePage() {
     const form = $("#createForm");
@@ -77,16 +77,16 @@
       });
     }
     function addOption(focus) {
-      if (optCount >= 8) { alert("最多 8 个选项"); return; }
+      if (optCount >= 8) { alert("Maximum 8 options"); return; }
       optCount++;
       const row = document.createElement("div");
       row.className = "option-row";
       row.innerHTML =
         '<span class="num"></span>' +
-        '<input type="text" name="option" placeholder="选项 ' + optCount + '" maxlength="60">' +
-        '<button type="button" class="btn subtle sm" aria-label="删除">✕</button>';
+        '<input type="text" name="option" placeholder="Option ' + optCount + '" maxlength="60">' +
+        '<button type="button" class="btn subtle sm" aria-label="Remove">✕</button>';
       row.querySelector(".btn").addEventListener("click", function () {
-        if (optCount <= 2) { alert("至少保留 2 个选项"); return; }
+        if (optCount <= 2) { alert("Keep at least 2 options"); return; }
         row.remove(); optCount--; renumber();
       });
       optsWrap.appendChild(row);
@@ -95,7 +95,7 @@
     }
 
     $("#addOption").addEventListener("click", function () { addOption(true); });
-    // 初始已有 2 个，标记序号
+    // Initial 2 options, set labels
     renumber();
 
     form.addEventListener("submit", async function (e) {
@@ -105,11 +105,11 @@
         .map(function (i) { return i.value.trim(); })
         .filter(Boolean);
 
-      if (!question) { banner($("#msg"), "warn", "请输入投票题目"); return; }
-      if (options.length < 2) { banner($("#msg"), "warn", "至少填写 2 个选项"); return; }
+      if (!question) { banner($("#msg"), "warn", "Please enter a question"); return; }
+      if (options.length < 2) { banner($("#msg"), "warn", "At least 2 options required"); return; }
 
       const btn = $("#submitBtn");
-      btn.disabled = true; btn.textContent = "创建中...";
+      btn.disabled = true; btn.textContent = "Creating...";
       try {
         const data = await api("/api/polls", {
           method: "POST",
@@ -118,13 +118,13 @@
         window.location.href = "/host/" + data.id;
       } catch (err) {
         banner($("#msg"), "warn", err.message);
-        btn.disabled = false; btn.textContent = "创建投票";
+        btn.disabled = false; btn.textContent = "Create Poll";
       }
     });
   }
 
   /* ===================================================================
-     页面 2: 老师大屏页 - 实时结果
+     Page 2: Teacher Dashboard - Live Results
      =================================================================== */
   function initHostPage() {
     const root = $("#hostRoot");
@@ -132,29 +132,28 @@
     const pollId = root.dataset.pollId;
     const chartEl = $("#chart");
     const totalEl = $("#totalVotes");
-    const closedEl = $("#closedTag");
+    const tagEl = $("#closedTag");
     const toggleBtn = $("#toggleBtn");
+    let isOpen = true;
 
     async function refresh() {
       try {
         const data = await api("/api/polls/" + pollId);
-        $("#question").textContent = data.question;
         totalEl.textContent = data.total_votes;
         renderChart(chartEl, data.results, data.total_votes);
+
         if (data.closed) {
-          closedEl.className = "tag closed";
-          closedEl.textContent = "已关闭";
-          toggleBtn.textContent = "重新开放";
-          if ($("#liveDot")) $("#liveDot").style.display = "none";
+          tagEl.className = "tag closed";
+          tagEl.textContent = "Closed";
+          toggleBtn.textContent = "Reopen";
+          isOpen = false;
         } else {
-          closedEl.className = "tag open";
-          closedEl.textContent = "进行中";
-          toggleBtn.textContent = "关闭投票";
-          if ($("#liveDot")) $("#liveDot").style.display = "";
+          tagEl.className = "tag open";
+          tagEl.textContent = "Active";
+          toggleBtn.textContent = "Close Poll";
+          isOpen = true;
         }
-      } catch (e) {
-        /* 网络抖动，下次再试 */
-      }
+      } catch (e) { /* ignore */ }
     }
 
     toggleBtn.addEventListener("click", async function () {
@@ -164,9 +163,8 @@
       } catch (err) { alert(err.message); }
     });
 
-    const delBtn = $("#deleteBtn");
-    if (delBtn) delBtn.addEventListener("click", async function () {
-      if (!confirm("确认删除此投票？不可恢复。")) return;
+    $("#deleteBtn").addEventListener("click", async function () {
+      if (!confirm("Delete this poll? This cannot be undone.")) return;
       try {
         await api("/api/polls/" + pollId, { method: "DELETE" });
         window.location.href = "/";
@@ -176,128 +174,136 @@
     $("#copyUrl").addEventListener("click", function () {
       const url = $("#voteUrl").textContent;
       navigator.clipboard.writeText(url).then(function () {
-        banner($("#msg"), "success", "链接已复制到剪贴板");
-      }).catch(function () {
-        window.prompt("请手动复制：", url);
-      });
+        banner($("#msg"), "success", "Link copied!");
+      }).catch(function () { window.prompt("Copy manually:", url); });
     });
 
     refresh();
-    setInterval(refresh, 2000); // 每 2 秒轮询
+    setInterval(refresh, 2000); // Refresh every 2 seconds
   }
 
   /* ===================================================================
-     页面 3: 学生投票页
+     Page 3: Student Vote Page
      =================================================================== */
   function initVotePage() {
     const root = $("#voteRoot");
     if (!root) return;
     const pollId = root.dataset.pollId;
-    const myOption = parseInt(root.dataset.myOption, 10);
-    const myName = root.dataset.myName;
-    const formEl = $("#voteForm");
+    const form = $("#voteForm");
+    const msgEl = $("#msg");
     const resultEl = $("#voteResult");
     const closedMsg = $("#closedMsg");
+    const myOpt = parseInt(root.dataset.myOption) || -1;
+    const myName = root.dataset.myName || "";
 
-    let selected = null;
-    let pollData = null;
+    // Pre-select saved option
+    if (myOpt >= 0) {
+      const radios = $all('input[name="option"]', form);
+      if (radios[myOpt]) radios[myOpt].checked = true;
+    }
 
-    async function refresh() {
+    // Highlight selected option
+    $all('.vote-option', form).forEach(function (el) {
+      const idx = parseInt(el.dataset.index);
+      if (idx === myOpt) el.classList.add("selected");
+      el.addEventListener("click", function () {
+        $all('.vote-option', form).forEach(function (o) { o.classList.remove("selected"); });
+        el.classList.add("selected");
+        el.querySelector("input").checked = true;
+      });
+    });
+
+    async function showResults(data) {
+      resultEl.innerHTML =
+        '<div class="card">' +
+        '  <h2>Results</h2>' +
+        '  <div class="stats">' +
+        '    <div>Total: <b>' + data.total_votes + '</b> votes</div>' +
+        (myOpt >= 0 ? '<div>Your vote: <b>' + esc(data.options[myOpt]) + '</b></div>' : '') +
+        '  </div>' +
+        '  <div class="chart" id="voteChart"></div>' +
+        '</div>';
+      renderChart($("#voteChart"), data.results, data.total_votes);
+    }
+
+    async function checkStatus() {
       try {
-        pollData = await api("/api/polls/" + pollId);
-        if (pollData.closed) {
+        const data = await api("/api/polls/" + pollId);
+        if (data.closed) {
           closedMsg.style.display = "";
-          closedMsg.innerHTML = '<div class="banner info">投票已结束，以下是最终结果：</div>';
-          showResults();
+          closedMsg.innerHTML = '<div class="banner info">This poll is now closed.</div>';
+          form.style.display = "none";
+          if (myOpt >= 0) showResults(data);
+        } else {
+          closedMsg.style.display = "none";
+          if (myOpt >= 0) showResults(data);
         }
       } catch (e) { /* ignore */ }
     }
 
-    function showResults() {
-      const data = pollData;
-      $("#voteTitle").textContent = data.question;
-      resultEl.innerHTML =
-        '<div class="stats"><div>共收到 <b>' + data.total_votes + '</b> 票</div></div>' +
-        '<div class="chart" id="chart"></div>';
-      renderChart($("#chart"), data.results, data.total_votes);
-    }
-
-    function showVoted(optionIdx) {
-      const optText = pollData ? pollData.options[optionIdx] : "";
-      $("#voteTitle").textContent = "投票成功！";
-      formEl.style.display = "none";
-      resultEl.innerHTML =
-        '<div class="voted-state">' +
-        '  <div class="check">✓</div>' +
-        '  <p>你选择了 <b>' + esc(optText) + '</b></p>' +
-        '  <p class="muted">可点击下方按钮修改你的选择</p>' +
-        "</div>" +
-        '<div class="actions"><button class="btn ghost" id="changeBtn">修改选择</button></div>' +
-        '<hr style="border:none;border-top:1px solid var(--border);margin:20px 0">' +
-        '<h2>实时结果</h2>' +
-        '<div class="stats"><div>共收到 <b id="totalVotes">0</b> 票</div></div>' +
-        '<div class="chart" id="chart"></div>';
-      $("#changeBtn").addEventListener("click", function () {
-        formEl.style.display = "";
-        resultEl.innerHTML = "";
-        $("#voteTitle").textContent = pollData.question;
-      });
-    }
-
-    /* 选项点击高亮 + 单选 */
-    $all(".vote-option", formEl).forEach(function (opt) {
-      opt.addEventListener("click", function () {
-        $all(".vote-option", formEl).forEach(function (o) {
-          o.classList.remove("selected");
-          o.querySelector("input").checked = false;
-        });
-        opt.classList.add("selected");
-        opt.querySelector("input").checked = true;
-        selected = parseInt(opt.dataset.index, 10);
-      });
-    });
-
-    formEl.addEventListener("submit", async function (e) {
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
       const nickname = $("#nickname").value.trim();
-      if (!nickname) { banner($("#msg"), "warn", "请输入昵称"); return; }
-      if (selected === null) { banner($("#msg"), "warn", "请选择一个选项"); return; }
+      const selected = $('input[name="option"]:checked', form);
+      const option = selected ? parseInt(selected.value) : -1;
+
+      if (!nickname) { banner(msgEl, "warn", "Please enter a nickname"); return; }
+      if (option < 0) { banner(msgEl, "warn", "Please select an option"); return; }
 
       const btn = $("#voteBtn");
-      btn.disabled = true; btn.textContent = "提交中...";
+      btn.disabled = true; btn.textContent = "Submitting...";
       try {
         await api("/api/polls/" + pollId + "/vote", {
           method: "POST",
-          body: JSON.stringify({ nickname: nickname, option: selected })
+          body: JSON.stringify({ nickname: nickname, option: option })
         });
-        await refresh();
-        showVoted(selected);
+        // Show success
+        form.style.display = "none";
+        resultEl.innerHTML =
+          '<div class="card">' +
+          '  <div class="voted-state">' +
+          '    <div class="check">✓</div>' +
+          '    <p>Thanks, <b>' + esc(nickname) + '</b>! Your vote is recorded.</p>' +
+          '    <p class="muted">You can change your vote anytime before the poll closes.</p>' +
+          '  </div>' +
+          '</div>';
+        // Then show results
+        const data = await api("/api/polls/" + pollId);
+        resultEl.innerHTML =
+          '<div class="card">' +
+          '  <div class="voted-state">' +
+          '    <div class="check">✓</div>' +
+          '    <p>Thanks, <b>' + esc(nickname) + '</b>! Your vote is recorded.</p>' +
+          '  </div>' +
+          '  <div class="stats">' +
+          '    <div>Total: <b>' + data.total_votes + '</b> votes</div>' +
+          '    <div>Your vote: <b>' + esc(data.options[option]) + '</b></div>' +
+          '  </div>' +
+          '  <div class="chart" id="voteChart"></div>' +
+          '</div>';
+        renderChart($("#voteChart"), data.results, data.total_votes);
       } catch (err) {
-        banner($("#msg"), "warn", err.message);
-        btn.disabled = false; btn.textContent = "提交投票";
+        banner(msgEl, "warn", err.message);
+        btn.disabled = false; btn.textContent = "Submit Vote";
       }
     });
 
-    /* 已投过票则直接展示结果 */
-    if (!isNaN(myOption) && myOption >= 0 && myName) {
-      refresh().then(function () { showVoted(myOption); });
-    } else {
-      refresh();
-    }
-    setInterval(refresh, 2000);
+    checkStatus();
+    setInterval(checkStatus, 3000);
   }
 
   /* ===================================================================
-     首页: 创建签到
+     Page 4: Home - Create Check-in
      =================================================================== */
   function initCheckinCreate() {
     const form = $("#checkinForm");
     if (!form) return;
+
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      const title = $("#ciTitle").value.trim();
+      const title = $("#ciTitle").value.trim() || "Class Check-in";
       const btn = $("#ciCreateBtn");
-      btn.disabled = true; btn.textContent = "创建中...";
+      btn.disabled = true; btn.textContent = "Creating...";
       try {
         const data = await api("/api/checkins", {
           method: "POST", body: JSON.stringify({ title: title })
@@ -305,13 +311,13 @@
         window.location.href = "/checkin/host/" + data.id;
       } catch (err) {
         banner($("#msg"), "warn", err.message);
-        btn.disabled = false; btn.textContent = "创建签到";
+        btn.disabled = false; btn.textContent = "Create Check-in";
       }
     });
   }
 
   /* ===================================================================
-     老师签到大屏页
+     Teacher Check-in Dashboard
      =================================================================== */
   function initCheckinHost() {
     const root = $("#ciHostRoot");
@@ -364,16 +370,16 @@
     $("#ciCopyUrl").addEventListener("click", function () {
       const url = $("#ciJoinUrl").textContent;
       navigator.clipboard.writeText(url).then(function () {
-        banner($("#msg"), "success", "链接已复制");
-      }).catch(function () { window.prompt("请手动复制：", url); });
+        banner($("#msg"), "success", "Link copied!");
+      }).catch(function () { window.prompt("Copy manually:", url); });
     });
 
     refresh();
-    setInterval(refresh, 3000); // 每 3 秒刷新
+    setInterval(refresh, 3000); // Refresh every 3 seconds
   }
 
   /* ===================================================================
-     学生签到页
+     Student Check-in Page
      =================================================================== */
   function initCheckinJoin() {
     const root = $("#ciJoinRoot");
@@ -426,7 +432,7 @@
     setInterval(checkStatus, 3000);
   }
 
-  /* ---------- 启动 ---------- */
+  /* ---------- Init ---------- */
   document.addEventListener("DOMContentLoaded", function () {
     initCreatePage();
     initCheckinCreate();

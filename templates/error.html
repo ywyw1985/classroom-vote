@@ -1,12 +1,10 @@
 {% extends "base.html" %}
-{% block title %}出错了{% endblock %}
+{% block title %}Error{% endblock %}
 {% block body %}
 <div class="error-page">
   <div class="big">😕</div>
-  <h2>{{ message }}</h2>
-  <p class="muted">请检查链接是否正确，或</p>
-  <div class="actions" style="justify-content:center">
-    <a class="btn primary" href="/">返回首页</a>
-  </div>
+  <h2>Oops!</h2>
+  <p class="muted">{{ message }}</p>
+  <a class="btn primary" href="/">Go Home</a>
 </div>
 {% endblock %}
