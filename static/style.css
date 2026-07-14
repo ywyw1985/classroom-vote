@@ -343,3 +343,109 @@ table.att-table tbody tr:hover { background: #f7f8fe; }
 }
 .type-badge.ci { background: #fef3c7; color: #92400e; }
 .type-badge.poll { background: #e0e7ff; color: var(--primary-dark); }
+
+/* ---- Top Navigation Bar ---- */
+.topnav {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.topnav-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+}
+.topnav-brand {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.topnav-brand .logo {
+  width: 28px; height: 28px;
+  background: var(--primary);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+}
+.topnav-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.topnav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+}
+.topnav-links a:hover,
+.topnav-links a.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+.topnav-links .logout-link {
+  color: var(--danger);
+}
+.topnav-links .logout-link:hover {
+  color: #dc2626;
+  border-bottom-color: var(--danger);
+}
+
+/* ---- Checkbox Labels ---- */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.checkbox-label input[type="checkbox"] {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- Select Dropdown ---- */
+select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: inherit;
+  background: #fff;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+/* ---- Multi-Select Badge ---- */
+.type-badge.multi {
+  background: #fef3c7;
+  color: #92400e;
+}
+.type-badge.anon {
+  background: #e0e7ff;
+  color: var(--primary-dark);
+}

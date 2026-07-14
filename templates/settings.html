@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block body %}
+<div class="card" style="max-width:500px;margin:40px auto">
+  <h2>⚙️ Teacher Settings</h2>
+  <div id="msg"></div>
+  
+  <form method="post">
+    <h3 style="margin-bottom:8px">Change Password</h3>
+    <label class="field" for="new_password">New Password</label>
+    <input type="password" id="new_password" name="new_password" placeholder="Enter new password">
+    <div class="actions">
+      <button type="submit" name="action" value="set_password" class="btn primary">Save Password</button>
+    </div>
+  </form>
+
+  {% if has_password %}
+  <hr style="margin:24px 0;border:none;border-top:1px solid var(--border)">
+  <form method="post" onsubmit="return confirm('Remove password protection?');">
+    <h3 style="margin-bottom:8px">Remove Password</h3>
+    <p class="muted">This will disable password protection for the teacher dashboard.</p>
+    <div class="actions">
+      <button type="submit" name="action" value="clear_password" class="btn danger">Remove Password</button>
+    </div>
+  </form>
+  {% endif %}
+
+  <p class="muted" style="margin-top:24px;text-align:center">
+    <a href="/">← Back to Home</a>
+  </p>
+</div>
+{% endblock %}

@@ -4,15 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Classroom Poll{% endblock %}</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗳</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>V</text></svg>">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="/">
+        <span class="logo">V</span> Classroom Poll
+      </a>
+      <div class="topnav-links">
+        <a href="/" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+        {% if session.get('authenticated') %}
+          <a href="/settings" class="{% if request.endpoint == 'settings' %}active{% endif %}">Settings</a>
+          <a href="/logout" class="logout-link">Logout</a>
+        {% else %}
+          <a href="/login" class="{% if request.endpoint == 'login' %}active{% endif %}">Teacher Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
   <div class="wrap">
-    <header class="site">
-      <h1><span class="logo">V</span> <span>Classroom Poll</span></h1>
-      <a class="home" href="/">Home</a>
-    </header>
     {% block body %}{% endblock %}
   </div>
   <script src="{{ url_for('static', filename='app.js') }}"></script>

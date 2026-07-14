@@ -7,17 +7,25 @@
     <div id="msg"></div>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-          <span class="tag open" id="closedTag">Active</span>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+          <span class="tag {{ 'open' if not poll.closed else 'closed' }}" id="closedTag">
+            {{ 'Active' if not poll.closed else 'Closed' }}
+          </span>
+          {% if poll.poll_type == "multi" %}<span class="type-badge multi">Multi-Select</span>{% endif %}
+          {% if poll.anonymous %}<span class="type-badge anon">Anonymous</span>{% endif %}
           <span class="muted" style="font-size:13px;display:flex;align-items:center;gap:5px">
             <span id="liveDot" style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;animation:pulse 1.5s infinite"></span>
             Live
           </span>
+          {% if poll.duration_seconds %}
+          <span id="timerDisplay" class="muted" style="font-size:13px;font-weight:600;color:var(--primary)"></span>
+          {% endif %}
         </div>
         <h2 id="question">{{ poll.question }}</h2>
       </div>
       <div class="actions">
-        <button class="btn ghost sm" id="toggleBtn">Close Poll</button>
+        <button class="btn ghost sm" id="toggleBtn">{{ 'Close Poll' if not poll.closed else 'Reopen Poll' }}</button>
+        <a class="btn subtle sm" id="exportBtn" href="/api/polls/{{ poll.id }}/export.csv" download>Export CSV</a>
         <button class="btn subtle sm" id="deleteBtn">Delete</button>
       </div>
     </div>
@@ -32,12 +40,15 @@
   </div>
 
   <div class="card">
-    <h2>🔗 Share with Students</h2>
+    <h2>Share with Students</h2>
     <div class="share-box">
       <img class="qr" src="/api/polls/{{ poll.id }}/qrcode.png" alt="Poll QR code">
       <div class="share-info">
         <div class="muted">Poll code (students can enter on home page)</div>
-        <div class="code">{{ poll.id }}</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="code" id="pollCode">{{ poll.id }}</div>
+          <button class="btn ghost sm" id="copyCode">Copy</button>
+        </div>
         <div class="muted" style="margin-top:8px">Or visit this link directly:</div>
         <div class="url" id="voteUrl">/vote/{{ poll.id }}</div>
         <div class="actions">

@@ -1,16 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Classroom Poll - Create{% endblock %}
+{% block title %}Classroom Poll - Home{% endblock %}
 {% block body %}
 
+<!-- Student Quick Join -->
 <div class="card">
-  <h2>📋 Create a New Poll</h2>
+  <h2>Join a Poll or Check-in</h2>
+  <p class="muted" style="margin-top:0">Enter a poll code or check-in code to join directly.</p>
+  <form id="quickJoinForm">
+    <div style="display:flex;gap:10px">
+      <input type="text" id="joinCode" placeholder="Enter code (e.g. abc123)" maxlength="10"
+        style="flex:1;font-size:16px;letter-spacing:2px;text-transform:uppercase">
+      <button type="submit" class="btn primary">Join</button>
+    </div>
+  </form>
+</div>
+
+<!-- Teacher: Create Poll -->
+<div class="card">
+  <h2>Create a New Poll</h2>
   <div id="msg"></div>
   <form id="createForm">
     <label class="field" for="question">Question</label>
     <textarea id="question" name="question" rows="2" maxlength="200"
       placeholder="e.g. Which topic would you like to cover first today?"></textarea>
 
-    <label class="field" style="margin-top:16px">Options (2–8)</label>
+    <label class="field" style="margin-top:16px">Options (2-10)</label>
     <div id="optionsWrap">
       <div class="option-row">
         <span class="num"></span>
@@ -23,14 +37,47 @@
     </div>
     <button type="button" class="btn ghost sm" id="addOption">+ Add Option</button>
 
-    <div class="actions">
+    <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:20px">
+      <div style="flex:1;min-width:180px">
+        <label class="field" for="pollType">Poll Type</label>
+        <select id="pollType" style="width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;font-size:15px;font-family:inherit;background:#fff">
+          <option value="single">Single Choice</option>
+          <option value="multi">Multi-Select</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:180px">
+        <label class="field" for="duration">Duration (minutes, 0 = unlimited)</label>
+        <input type="number" id="duration" name="duration" value="0" min="0" max="1440"
+          placeholder="0" style="width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;font-size:15px;font-family:inherit">
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:16px">
+      <label class="checkbox-label">
+        <input type="checkbox" id="anonymous">
+        <span>Anonymous voting</span>
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="requiresPassword">
+        <span>Password required to vote</span>
+      </label>
+    </div>
+
+    <div id="passwordField" style="display:none;margin-top:12px">
+      <label class="field" for="pollPassword">Poll Password</label>
+      <input type="text" id="pollPassword" placeholder="Enter a password for this poll" maxlength="30"
+        style="width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;font-size:15px;font-family:inherit">
+    </div>
+
+    <div class="actions" style="margin-top:20px">
       <button type="submit" class="btn primary" id="submitBtn">Create Poll</button>
     </div>
   </form>
 </div>
 
+<!-- Teacher: Create Check-in -->
 <div class="card">
-  <h2>📝 Create a Check-in Session</h2>
+  <h2>Create a Check-in Session</h2>
   <p class="muted" style="margin-top:0">Students enter Name + N Number to check in. CSV export available.</p>
   <form id="checkinForm">
     <label class="field" for="ciTitle">Title (optional)</label>
@@ -43,17 +90,23 @@
 
 {% if history %}
 <div class="card">
-  <h2>🗂 History</h2>
+  <h2>Recent Activity</h2>
   {% for p in history %}
   <div class="history-item">
     <div>
       <div class="q">
-        {% if p.type == "checkin" %}<span class="type-badge ci">Check-in</span>
-        {% else %}<span class="type-badge poll">Poll</span>{% endif %}
+        {% if p.type == "checkin" %}
+          <span class="type-badge ci">Check-in</span>
+        {% else %}
+          <span class="type-badge poll">Poll</span>
+          {% if p.poll_type == "multi" %}<span class="type-badge multi">Multi</span>{% endif %}
+          {% if p.anonymous %}<span class="type-badge anon">Anonymous</span>{% endif %}
+        {% endif %}
         {{ p.question }}
       </div>
       <div class="meta">
-        {% if p.type == "checkin" %}{{ p.total_votes }} checked in{% else %}{{ p.total_votes }} votes{% endif %} · {{ p.id }}
+        {% if p.type == "checkin" %}{{ p.total_votes }} checked in{% else %}{{ p.total_votes }} votes{% endif %}
+        · {{ p.id }}
       </div>
     </div>
     <div class="actions">
@@ -61,16 +114,16 @@
         {{ 'Active' if not p.closed else 'Closed' }}
       </span>
       {% if p.type == "checkin" %}
-      <a class="btn ghost sm" href="/checkin/host/{{ p.id }}">View</a>
+        <a class="btn ghost sm" href="/checkin/host/{{ p.id }}">View</a>
       {% else %}
-      <a class="btn ghost sm" href="/host/{{ p.id }}">View</a>
+        <a class="btn ghost sm" href="/host/{{ p.id }}">View</a>
       {% endif %}
     </div>
   </div>
   {% endfor %}
 </div>
 {% else %}
-<p class="center muted" style="margin-top:30px">No records yet. Create your first one! 👆</p>
+<p class="center muted" style="margin-top:30px">No records yet. Create your first poll or check-in! 👆</p>
 {% endif %}
 
 {% endblock %}

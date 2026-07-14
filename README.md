@@ -1,31 +1,34 @@
 # Classroom Instant Poll & Check-in Tool
 
-A lightweight classroom engagement tool with two features:
-
-1. **Polls**: Teachers create single-choice polls. Students scan a QR code to vote, with real-time bar chart results displayed on screen.
-2. **Check-in**: Students enter Name + N Number to check in. Teachers can export the attendee list as CSV.
+A full-featured classroom engagement tool with polls and attendance tracking.
 
 ## Features
 
 ### Polls
-- ✅ Teachers create single-choice polls (2–8 options)
-- ✅ Auto-generates QR code + poll code for students to scan
-- ✅ Real-time bar chart results on teacher dashboard (refreshes every 2s)
-- ✅ Students vote with a simple nickname (Cookie-based deduplication, vote changes allowed)
-- ✅ Open/close polls, delete polls
+- ✅ **Single-choice and multi-select** polls
+- ✅ **Anonymous voting** mode toggle
+- ✅ **Password-protected** polls
+- ✅ **Countdown timer** with auto-expire
+- ✅ QR code + 6-digit poll code for quick student access
+- ✅ Real-time bar chart results on teacher dashboard (auto-refreshes every 3s)
+- ✅ Students can change their vote before the poll closes
+- ✅ Open/close/delete polls
 
 ### Check-in
-- ✅ Teachers create check-in sessions (customizable title)
-- ✅ Students fill in **Name + N Number** on the check-in page
-- ✅ Duplicate N Number updates the record instead of creating a duplicate
-- ✅ Real-time attendee list on teacher dashboard (refreshes every 3s)
-- ✅ One-click **CSV export** (with timestamps, Excel-friendly)
-- ✅ Open/close check-in sessions, delete sessions
+- ✅ Students enter **Name + N Number** to check in
+- ✅ **Class roster import** from CSV for absent detection
+- ✅ Real-time attendee list with timestamps
+- ✅ **Absent student list** auto-detected after roster import
+- ✅ One-click **CSV export** (Excel-friendly)
+- ✅ Open/close/delete check-in sessions
 
 ### General
-- ✅ Multiple sessions: home page retains poll + check-in history
-- ✅ Responsive design works on desktop and mobile
-- ✅ Deployable on [Render](https://render.com) for public access
+- ✅ SQLite persistence across restarts
+- ✅ Teacher password protection for admin pages
+- ✅ Responsive design — works on phones, tablets, and desktops
+- ✅ Sticky navigation bar with login/logout/settings
+- ✅ Quick poll code entry on home page
+- ✅ Deployable on [Render](https://render.com)
 
 ## Quick Start (Local)
 
@@ -39,11 +42,11 @@ python3 app.py
 # 3. Open http://localhost:8080 in your browser
 ```
 
-> Students on the same Wi-Fi can access `http://<teacher-IP>:8080` to vote.
+> Students on the same Wi-Fi can access `http://<your-IP>:8080` to vote.
 
 ### ⚠️ Port Note (macOS Users)
 
-macOS 12+ occupies **port 5000** by default (AirPlay Receiver), so this tool uses **8080** by default.
+macOS 12+ occupies **port 5000** by default (AirPlay Receiver). This tool uses **8080** by default.
 
 If you see a port conflict, use a different port:
 
@@ -51,21 +54,37 @@ If you see a port conflict, use a different port:
 python3 app.py --port 8081
 ```
 
-You can also disable AirPlay Receiver in **System Settings → General → AirDrop & Handoff**.
-
 ## How It Works
 
 ```
 Teacher (computer/big screen)        Student (phone)
 ─────────────────────────────        ─────────────────
 1. Create a poll on home page
+   → Choose single/multi-select
+   → Set anonymous, password, timer options
    ↓ Generate QR code + 6-digit poll code
 2. Project QR code           ──scan──>  Open poll page
-                                    Enter nickname + select answer
-3. Big screen shows results  <──auto──  Submit (refreshes every 2s)
-   (bar chart updates)
+                                    Enter nickname (or anonymous) + select answer
+3. Big screen shows results  <──auto──  Submit (bar chart updates every 3s)
 4. Close / delete poll when done
 ```
+
+## Poll Options Explained
+
+| Option | Description |
+|--------|-------------|
+| **Poll Type** | `Single Choice` (radio buttons) or `Multi-Select` (checkboxes) |
+| **Anonymous** | Hide student names from results |
+| **Password Required** | Students must enter a password before voting |
+| **Duration** | Auto-close after X minutes (0 = unlimited) |
+
+## Check-in with Roster
+
+1. Create a check-in session
+2. Upload a CSV with columns: `Name, N Number`
+3. The system tracks who has checked in
+4. An absent student list is shown automatically
+5. Students can check in with just Name + N Number
 
 ## API Reference
 
@@ -73,81 +92,80 @@ Teacher (computer/big screen)        Student (phone)
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/polls` | Create poll `{question, options}` |
+| POST | `/api/polls` | Create poll `{question, options, poll_type, duration_seconds, anonymous, requires_password, password}` |
 | GET | `/api/polls/<id>` | Get poll and results |
-| POST | `/api/polls/<id>/vote` | Vote `{nickname, option}` |
+| POST | `/api/polls/<id>/vote` | Vote `{nickname, selections}` |
 | POST | `/api/polls/<id>/close` | Toggle open/close |
-| DELETE | `/api/polls/<id>` | Delete poll |
+| DELETE | `/api/polls/<id>` | Delete poll (requires auth) |
 | GET | `/api/polls/<id>/qrcode.png` | QR code image |
+| GET | `/api/polls/<id>/export.csv` | Export results as CSV |
 
 ### Check-in
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | POST | `/api/checkins` | Create check-in `{title}` |
-| GET | `/api/checkins/<id>` | Get check-in details and attendee list |
+| GET | `/api/checkins/<id>` | Get check-in details, roster, and absent list |
 | POST | `/api/checkins/<id>/join` | Student check-in `{name, n_number}` |
 | POST | `/api/checkins/<id>/close` | Toggle open/close |
-| DELETE | `/api/checkins/<id>` | Delete check-in |
-| GET | `/api/checkins/<id>/export.csv` | Export attendee list as CSV |
+| DELETE | `/api/checkins/<id>` | Delete check-in (requires auth) |
+| POST | `/api/checkins/<id>/roster` | Upload roster CSV |
 | GET | `/api/checkins/<id>/qrcode.png` | QR code image |
+| GET | `/api/checkins/<id>/export.csv` | Export attendee list as CSV |
+
+### Authentication
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/auth/check` | Check auth status |
+| POST | `/api/auth/login` | Login `{password}` |
 
 ## Project Structure
 
 ```
-├── app.py                 # Flask backend (polls + check-in + in-memory storage + QR codes)
+├── app.py                 # Flask backend (SQLite, polls, check-ins, auth)
 ├── requirements.txt       # Python dependencies
 ├── render.yaml            # Render deployment config
 ├── static/
-│   ├── style.css          # Responsive styles + bar chart + attendee table
-│   └── app.js             # Create/poll/check-in/polling/chart rendering logic
+│   ├── style.css          # Responsive styles + nav bar + charts
+│   └── app.js             # Frontend logic (polls, check-ins, timers, roster)
 ├── templates/
-│   ├── base.html          # Base template
-│   ├── index.html         # Home page (create poll + check-in + history)
-│   ├── host.html          # Teacher results page
-│   ├── vote.html          # Student poll page
-│   ├── checkin_host.html  # Teacher check-in dashboard (English)
-│   ├── checkin_join.html  # Student check-in page (English)
+│   ├── base.html          # Base template with navigation bar
+│   ├── index.html         # Home page (create polls/check-ins, history, quick join)
+│   ├── host.html          # Teacher poll results dashboard
+│   ├── vote.html          # Student poll page (single/multi-select)
+│   ├── vote_password.html # Password entry for protected polls
+│   ├── checkin_host.html  # Teacher check-in dashboard (roster, absent list)
+│   ├── checkin_join.html  # Student check-in page (roster dropdown)
+│   ├── login.html         # Teacher login page
+│   ├── settings.html      # Password management
 │   └── error.html         # Error page
 └── README.md
 ```
 
 ## Deployment on Render
 
-Local runs only work on the same Wi-Fi. Deploying to Render gives students a public URL (e.g. `https://classroom-vote.onrender.com`) accessible from **any network**.
-
 ### Steps
 
 1. **Push to GitHub**
    ```bash
    git add .
-   git commit -m "i18n: translate all Chinese text to English"
-   git push origin main     # or master, depending on your default branch
+   git commit -m "v2: full-featured polls with SQLite, auth, and check-in"
+   git push origin main
    ```
 
-   > New repo? Create one at https://github.com/new, **do not** check README/gitignore (this repo already has them).
-
-2. **Create a service on Render**
+2. **Deploy on Render**
    - Go to [dashboard.render.com](https://dashboard.render.com)
-   - Click **New** → **Public & Private Web Services**
+   - Click **New** → **Blueprint**
    - Connect your GitHub repo
-   - Configure:
-     - **Name**: `classroom-vote`
-     - **Runtime**: `Python 3`
-     - **Build Command**: `pip install -r requirements.txt`
-     - **Start Command**: `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4`
-   - Click **Create Web Service**
+   - Click **Apply**
 
-3. **Classroom Use**
-   - Teacher: Open the public URL → create polls/check-ins
-   - Students: Scan the QR code (automatically points to the public URL), accessible from any network ✅
+3. **Set Teacher Password**
+   - Visit your deployed URL
+   - Click **Teacher Login** → **Settings**
+   - Set a password to protect the admin dashboard
 
 ### Notes
-- **Cold start**: Free tier sleeps after 15 minutes of inactivity. Open the page once before class (~30s wake-up).
-- **In-memory storage**: Data is lost on redeploy/restart. Create new polls each class.
-- **Rate limits**: Classroom usage is well within free tier limits.
-
-## Known Issues & Workarounds
-
-- **Port conflicts**: The app detects port usage and shows a clear error message. Just use a different port.
-- **Single process**: Data is stored in memory. For production use with multiple workers, consider adding a database (SQLite/PostgreSQL).
+- **SQLite persistence**: Data is stored in `data/polls.db` and survives restarts
+- **Cold start**: Starter/free tier may sleep. Open the page once before class (~30s wake-up)
+- **Health check**: The `/health` endpoint reports active poll and check-in counts

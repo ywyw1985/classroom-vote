@@ -10,24 +10,38 @@
 <div id="voteRoot"
      data-poll-id="{{ poll.id }}"
      data-my-option="{{ my_opt }}"
-     data-my-name="{{ voted_nickname }}">
+     data-my-name="{{ voted_nickname }}"
+     data-poll-type="{{ poll.poll_type }}"
+     data-anonymous="{{ 'true' if poll.anonymous else 'false' }}">
 
   <div id="closedMsg" style="display:none"></div>
 
-  <h2 id="voteTitle">{{ poll.question }}</h2>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+    <h2 id="voteTitle" style="margin:0">{{ poll.question }}</h2>
+    {% if poll.poll_type == "multi" %}<span class="type-badge multi">Multi-Select</span>{% endif %}
+    {% if poll.anonymous %}<span class="type-badge anon">Anonymous</span>{% endif %}
+  </div>
+
   <div id="msg" style="margin:10px 0"></div>
 
   <form id="voteForm">
     <div class="card">
+      {% if not poll.anonymous %}
       <label class="field" for="nickname">Your Nickname</label>
       <input type="text" id="nickname" placeholder="Pick a nickname" maxlength="20"
         value="{{ voted_nickname }}">
+      {% else %}
+      <p class="muted" style="margin-top:0">This is an anonymous poll. No name required.</p>
+      {% endif %}
 
-      <label class="field" style="margin-top:16px">Select Your Answer</label>
+      <label class="field" style="margin-top:16px">
+        {% if poll.poll_type == "multi" %}Select Your Answers (choose one or more){% else %}Select Your Answer{% endif %}
+      </label>
       <div class="vote-options">
         {% for opt in poll.options %}
         <label class="vote-option" data-index="{{ loop.index0 }}">
-          <input type="radio" name="option" value="{{ loop.index0 }}">
+          <input type="{{ 'checkbox' if poll.poll_type == 'multi' else 'radio' }}"
+                 name="option" value="{{ loop.index0 }}">
           <span>{{ opt }}</span>
         </label>
         {% endfor %}

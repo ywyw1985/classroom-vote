@@ -7,12 +7,14 @@
     <div id="msg"></div>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
-        <span class="tag open" id="ciStatusTag">Open</span>
+        <span class="tag {{ 'open' if not ci.closed else 'closed' }}" id="ciStatusTag">
+          {{ 'Open' if not ci.closed else 'Closed' }}
+        </span>
         <h2 id="ciTitle">{{ ci.title }}</h2>
       </div>
       <div class="actions">
-        <button class="btn ghost sm" id="ciToggleBtn">Close check-in</button>
-        <a class="btn primary sm" id="ciExportBtn" href="/api/checkins/{{ ci.id }}/export.csv">Export CSV</a>
+        <button class="btn ghost sm" id="ciToggleBtn">{{ 'Close check-in' if not ci.closed else 'Reopen' }}</button>
+        <a class="btn primary sm" id="ciExportBtn" href="/api/checkins/{{ ci.id }}/export.csv" download>Export CSV</a>
         <button class="btn subtle sm" id="ciDeleteBtn">Delete</button>
       </div>
     </div>
@@ -22,6 +24,28 @@
     </div>
   </div>
 
+  <!-- Roster Import -->
+  <div class="card">
+    <h2>Import Class Roster</h2>
+    <p class="muted" style="margin-top:0">Upload a CSV file with columns: Name, N Number. This enables absent detection.</p>
+    <form id="rosterForm" enctype="multipart/form-data">
+      <label class="field" for="rosterFile">CSV File</label>
+      <input type="file" id="rosterFile" accept=".csv" required>
+      <div class="actions">
+        <button type="submit" class="btn primary sm" id="rosterUploadBtn">Import Roster</button>
+      </div>
+    </form>
+    <div id="rosterResult" style="margin-top:12px"></div>
+  </div>
+
+  <!-- Absent List -->
+  <div class="card" id="absentCard" style="display:none">
+    <h2>⚠️ Absent Students</h2>
+    <p class="muted" style="margin-top:0">These students have not checked in yet.</p>
+    <div id="absentList"></div>
+  </div>
+
+  <!-- Attendee List -->
   <div class="card">
     <h2>Attendee List</h2>
     <div class="table-wrap">
@@ -30,7 +54,6 @@
           <tr><th>#</th><th>Name</th><th>N Number</th><th>Time</th></tr>
         </thead>
         <tbody id="ciBody">
-          {# rows filled by JS for live updates; initial render below #}
           {% if ci.attendees %}
             {% for a in ci.attendees %}
             <tr>
@@ -50,13 +73,17 @@
     </div>
   </div>
 
+  <!-- Share -->
   <div class="card">
     <h2>Share with students</h2>
     <div class="share-box">
       <img class="qr" src="/api/checkins/{{ ci.id }}/qrcode.png" alt="Check-in QR code">
       <div class="share-info">
         <div class="muted">Check-in code (students enter on home page)</div>
-        <div class="code">{{ ci.id }}</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="code">{{ ci.id }}</div>
+          <button class="btn ghost sm" id="ciCopyCode">Copy</button>
+        </div>
         <div class="muted" style="margin-top:8px">Or open this link directly:</div>
         <div class="url" id="ciJoinUrl">/checkin/join/{{ ci.id }}</div>
         <div class="actions">
